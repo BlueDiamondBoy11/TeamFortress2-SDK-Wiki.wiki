@@ -36,7 +36,7 @@ The "Assets" folder/location refers to the source game folder that you put insid
 
 |------TF
 
-|--------tf_weaponbase
+|--------tf_weaponbase (General weapon tips/utility)
 
 |----------tf_weaponbase_gun
 
