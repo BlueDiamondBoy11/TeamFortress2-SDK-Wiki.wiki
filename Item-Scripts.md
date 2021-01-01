@@ -47,7 +47,7 @@ The final definitions of each item with their options, most options are already 
              "attribute_class" "<the attribute_class of the attribute to apply>"
              "value" "<the number value to apply with this attribute>"
           }
-     }
+      }
 
 
 ## "attributes"
