@@ -1,0 +1,100 @@
+CMeshBuilder is used to create meshes with textures
+
+It's 5:05 AM but I wanted to write this down quickly - Vruk
+
+This isn't comprehensive by any means, CMeshBuilder has a ton of functions but the ones I understand and found to be important I'll put here for now
+
+
+**CMeshBuilder is only supposed to be used in draw function calls**
+
+Some quick method explanations (To the best of my ability)
+{{{
+//Literally all this does is manipulate the input vector in the direction given for the distance given and return it to the output vector
+//Kinda useless IMO
+
+//  start - Vector to base off of
+//  scale - Scalar for the direction Vector, AKA the distance it moves in the direction
+//  direction - The normalized Vector direction for it to move
+//  dest - the Vector reference variable for output
+//VectorMA (const Vector& start, float scale, const Vector& direction, Vector& dest);
+
+
+//I believe this sets the coordinate on the material for the vertex to map a texture to from 0-1 as a scale
+//I think based on the vertex positions this is also the Bottom Left of the material
+//If that is the case, along with the 0,0,0 of the next TexCoord2f function:
+//The first parameter is the left-right/X axis while the second is the up-down/Y axis of the image
+//0 being left and up, 1 being bottom and right
+
+//  nStage - I think this is the animation frame of a texture/image?
+//  s - Based on the above deductions, the X axis value from 0-1 of an image for texture mapping
+//  t - Based on the above deductions, the Y axis value from 0-1 of an image for texture mapping
+//meshBuilder.TexCoord2f (int nStage, float s, float t );
+}}}
+
+Now an actual example from beamdraw.cpp's DrawSprite function
+{{{
+	//No need to create new object, all methods are inline
+	CMeshBuilder meshBuilder;
+	//This point is used for the return value of the VectorMA function and to get the final position of a vertex
+	Vector point;
+	//I believe this just sets what material to use..?
+	CMatRenderContextPtr pRenderContext( materials );
+	//Create an actual mesh object to build on
+	IMesh* pMesh = pRenderContext->GetDynamicMesh( );
+
+	//Tell the mesh builder to start processing vertex data with the expected maximum vertecies of 4 (Quad), the last parameter I think
+	//Defines how many quads there will be
+	meshBuilder.Begin( pMesh, MATERIAL_QUADS, 1 );
+
+	//Bottom Left vertex
+	//because: VectorMA (vecOrigin, -flHeight, up, point); = Go up -height = go down
+
+	//Genuinely don't understand color
+	meshBuilder.Color4ubv (pColor);
+
+	meshBuilder.TexCoord2f (0, 0, 1);
+
+	//Move the vector down and left by the given width and height sizes
+	VectorMA (vecOrigin, -flHeight, up, point);
+	VectorMA (point, -flWidth, right, point);
+
+	//Set the position of the vertex I believe
+	meshBuilder.Position3fv (point.Base());
+	//Move on to the next vertex
+	meshBuilder.AdvanceVertex();
+
+	//Top Left vertex
+	//I'm sure you get the idea but: Move up flHeight, move right -flWidth = move up by flHeight, move left by flWidth
+	meshBuilder.Color4ubv (pColor);
+
+	//I'm presuming this to be the 
+	meshBuilder.TexCoord2f (0, 0, 0);
+	VectorMA (vecOrigin, flHeight, up, point);
+	VectorMA (point, -flWidth, right, point);
+	meshBuilder.Position3fv (point.Base());
+	meshBuilder.AdvanceVertex();
+
+
+
+	meshBuilder.Color4ubv (pColor);
+	meshBuilder.TexCoord2f (0, 1, 0);
+	VectorMA (vecOrigin, flHeight, up, point);
+	VectorMA (point, flWidth, right, point);
+	meshBuilder.Position3fv (point.Base());
+	meshBuilder.AdvanceVertex();
+
+	meshBuilder.Color4ubv (pColor);
+	meshBuilder.TexCoord2f (0, 1, 1);
+	VectorMA (vecOrigin, -flHeight, up, point);
+	VectorMA (point, flWidth, right, point);
+	meshBuilder.Position3fv (point.Base());
+	meshBuilder.AdvanceVertex();
+	
+	//Finish the mesh(s?)
+	meshBuilder.End();
+	//Draw it to the screen I suppose
+	pMesh->Draw();
+
+}}}
+
+Personally I don't see the use of VectorMA as very useful cause you could just do an addition of a Vector with the scale with the vecOrigin but w/e, I'm tired what do I know
