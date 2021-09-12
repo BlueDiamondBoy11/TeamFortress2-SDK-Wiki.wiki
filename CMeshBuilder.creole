@@ -37,7 +37,7 @@ Now an actual example from beamdraw.cpp's DrawSprite function
 	CMeshBuilder meshBuilder;
 	//This point is used for the return value of the VectorMA function and to get the final position of a vertex
 	Vector point;
-	//I believe this just sets what material to use..?
+	//Gets the render context, don't completely understand this yet but materials look interesting
 	CMatRenderContextPtr pRenderContext( materials );
 	//Create an actual mesh object to build on
 	IMesh* pMesh = pRenderContext->GetDynamicMesh( );
@@ -98,3 +98,17 @@ Now an actual example from beamdraw.cpp's DrawSprite function
 }}}
 
 Personally I don't see the use of VectorMA as very useful cause you could just do an addition of a Vector with the scale with the vecOrigin but w/e, I'm tired what do I know
+
+Some quick notes
+
+{{{
+//render context you can get from CMatRenderContextPtr pRenderContext( materials );
+//I think materials is able to be referenced from most places client side..?
+
+//To set a material for the mesh you can use
+//pRenderContext->Bind(IMaterial *material, void *proxyData = 0 );
+//to get an IMaterial directly, use 
+//materials->FindMaterial(char const* pMaterialName, const char *pTextureGroupName, bool complain = true, const char *pComplainPrefix = NULL)
+//Here's an example:
+//materials->FindMaterial( "VGUI/flagtime_empty", TEXTURE_GROUP_VGUI );
+}}}
